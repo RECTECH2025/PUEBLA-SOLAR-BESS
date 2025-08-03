@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investment Prospectus: PV Generation Plant + BESS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with a Touch of Green -->
+    <!-- Application Structure Plan: A top-down narrative SPA guiding the user from the high-level opportunity to detailed, interactive financial analysis. The structure is: 1. Hero/Intro (The Ask), 2. Project Overview, 3. Revenue & PPA Strategy (New section for PPA details), 4. The Investment (Cost & Equity Breakdown), 5. Interactive Financial Scenarios (The Core Data), 6. Partners (The Team). This flow is designed to build a compelling case for the investor, starting broad and progressively offering more detail with interactive elements to make complex financial data digestible and comparable, which is more effective than a static document. -->
+    <!-- Visualization & Content Choices: 1. Predevelopment Costs: Report Info -> Cost table. Goal -> Show budget allocation. Viz -> Donut Chart (Chart.js). Interaction -> Hover for details. Justification -> More intuitive than a table for showing proportions. 2. Capital Structure: Report Info -> Capital tables. Goal -> Show equity shift. Viz -> HTML/CSS diagram. Interaction -> Static visual. Justification -> Clearly visualizes the value proposition for the new investor. 3. Financial Projections: Report Info -> Two cash flow tables. Goal -> Compare scenarios. Viz -> Stat cards and a Line Chart (Chart.js). Interaction -> Toggle switch to update all stats and the chart between 'With Debt' and 'Without Debt' scenarios. Justification -> This is the most critical part of the report. An interactive comparison is far more powerful and user-friendly for financial analysis than static tables. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #333;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 40vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .stat-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+        }
+        .nav-link:hover {
+            color: #22C55E;
+        }
+        .toggle-bg:after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background-color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+        input:checked + .toggle-bg:after {
+            transform: translateX(24px);
+        }
+        input:checked + .toggle-bg {
+            background-color: #22C55E;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 shadow-sm">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <span class="text-xl font-bold text-gray-800">BELL</span>
+                <span class="text-xl font-bold text-green-600">TTN</span>
+            </div>
+            <div class="hidden md:flex items-center space-x-6 text-gray-600">
+                <a href="#opportunity" class="nav-link">Opportunity</a>
+                <a href="#ppa-strategy" class="nav-link">Revenue</a>
+                <a href="#investment" class="nav-link">Investment</a>
+                <a href="#financials" class="nav-link">Financials</a>
+                <a href="#partners" class="nav-link">Partners</a>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+        <section id="hero" class="py-20 md:py-32 bg-white">
+            <div class="container mx-auto px-6 text-center">
+                <h1 class="text-4xl md:text-6xl font-bold text-gray-800 leading-tight">Puebla PV + BESS Project</h1>
+                <p class="mt-4 text-lg md:text-xl text-gray-600">An Invitation to a High-Yield Renewable Energy Investment</p>
+                <div class="mt-8 bg-green-50 border-l-4 border-green-500 p-6 rounded-r-lg inline-block">
+                    <p class="text-xl text-gray-700">Required Equity Investment (Scaling Capital):</p>
+                    <p class="text-4xl font-bold text-green-600 mt-2">$5,000,000 USD</p>
+                    <p class="text-lg text-gray-600 mt-1">for a 66% SPV Participation</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="opportunity" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">The Project Opportunity</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">This section provides a high-level overview of the renewable energy project, its specifications, and the key strategic advantages that ensure its profitability and market position.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-800">Project Scope</h3>
+                        <p class="mt-2 text-gray-600">A 2-stage development of a solar (PV) power generation plant integrated with a Battery Energy Storage System (BESS).</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md">
+                        <h3 class="text-xl font-semibold text-gray-800">Total Capacity</h3>
+                        <p class="mt-2 text-gray-600">280 MW AC (~340 MWp DC) Solar Plant and a 60MW / 240 MWh Battery System.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md md:col-span-2 lg:col-span-1">
+                        <h3 class="text-xl font-semibold text-gray-800">Location</h3>
+                        <p class="mt-2 text-gray-600">Puebla, Mexico, a region with an identified power deficit and underserved by CFE.</p>
+                    </div>
+                </div>
+
+                <div class="mt-12 bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-bold text-center text-gray-800 mb-6">Key Strategic Highlights</h3>
+                    <div class="grid md:grid-cols-2 gap-x-8 gap-y-4">
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Secured Land:</strong> Long-term land lease agreement is already in place.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Regulatory Compliance:</strong> Full compliance with all necessary regulations assured.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Assured Demand:</strong> Guaranteed power demand from off-takers.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Proven Profitability:</strong> Financial models demonstrate robust profitability.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Tier-1 Suppliers:</strong> Equipment and technology sourced from leading manufacturers.</p>
+                        </div>
+                        <div class="flex items-start space-x-3">
+                            <span class="text-green-500 text-2xl mt-1">✓</span>
+                            <p class="text-gray-700"><strong class="font-semibold">Interconnection Rights:</strong> Agreement with Neoen to connect to the National Transmission Grid.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="ppa-strategy" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Revenue & PPA Strategy</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">The project's guaranteed profitability is driven by a diversified and robust revenue strategy, capitalizing on a regional power deficit in Puebla, Mexico.</p>
+                </div>
+                
+                <div class="grid lg:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Market Assurance & Revenue Streams</h3>
+                        <p class="text-gray-600">A clear regional power deficit ensures a strong, captive market. CFE's inability to fully serve the region provides a market assurance for power and energy sales. The revenue will be generated through a combination of:</p>
+                        <ul class="mt-4 space-y-2 text-gray-700 list-disc list-inside">
+                            <li><strong class="font-semibold">Long-term Bilateral PPAs:</strong> Secure, long-term contracts for power and energy revenue.</li>
+                            <li><strong class="font-semibold">Spot Energy and Power Blocks Wholesale:</strong> Selling energy in the spot market and in wholesale blocks to maximize returns.</li>
+                            <li><strong class="font-semibold">Grid Services:</strong> Offering services to the grid to enhance stability and reliability.</li>
+                            <li><strong class="font-semibold">iRECs:</strong> Generating and selling International Renewable Energy Certificates.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-gray-50 p-6 rounded-lg border">
+                        <p class="text-lg font-semibold text-gray-700">The investment prospectus explicitly states that the investor's return is guaranteed to be paid on a back-to-back basis as per contract installments, highlighting the stability of the revenue streams.</p>
+                        <div class="mt-4">
+                            <span class="text-sm font-medium text-green-600">The PPA strategy is a core component of the financial model that produces the attractive IRR and ROI metrics presented in this document.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="investment" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">The Investment Structure</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">This section details the use of funds for the required $5M scaling capital, the predevelopment cost breakdown, and the resulting capital structure that gives the new investor a majority stake.</p>
+                </div>
+
+                <div class="grid lg:grid-cols-5 gap-8 items-center">
+                    <div class="lg:col-span-3">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Predevelopment Cost Breakdown</h3>
+                        <div class="chart-container h-[400px] md:h-[450px]">
+                            <canvas id="predevelopmentChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2">
+                        <h3 class="text-2xl font-semibold text-gray-800 mb-4">Capital Structure Evolution</h3>
+                        <div class="space-y-6">
+                            <div class="bg-gray-50 p-4 rounded-lg border">
+                                <p class="font-semibold text-gray-700">Initial Capital (Pre-RTB)</p>
+                                <p class="text-2xl font-bold text-gray-800 mt-1">$7,500,000</p>
+                                <div class="mt-2 space-y-1 text-sm text-gray-600">
+                                    <p>Risk Capital (Incurred): <span class="font-semibold">$2,500,000</span></p>
+                                    <p>Scaling Capital (Required): <span class="font-semibold text-green-600">$5,000,000</span></p>
+                                </div>
+                            </div>
+                            <div class="text-center text-2xl font-bold text-gray-400">↓</div>
+                            <div class="bg-green-50 p-4 rounded-lg border border-green-300">
+                                <p class="font-semibold text-green-800">Proposed SPV Structure (Post-Investment)</p>
+                                <p class="text-2xl font-bold text-green-700 mt-1">$12,500,000 <span class="text-lg font-medium">(New Appraisal)</span></p>
+                                <div class="mt-2 space-y-1 text-sm text-green-700">
+                                    <p>New Shareholder: <span class="font-semibold">$8,250,000 (66%)</span></p>
+                                    <p>Original Shareholders: <span class="font-semibold">$4,250,000 (34%)</span></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="financials" class="py-16 md:py-24">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Interactive Financial Projections</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Explore the project's profitability over a 20-year period. Use the toggle to switch between the financial scenarios with and without debt to see the impact on key metrics and cash flow.</p>
+                </div>
+
+                <div class="flex justify-center items-center space-x-4 mb-8">
+                    <span id="labelWithoutDebt" class="text-gray-600 font-semibold">Without Debt</span>
+                    <label for="scenarioToggle" class="flex items-center cursor-pointer">
+                        <div class="relative">
+                            <input type="checkbox" id="scenarioToggle" class="sr-only">
+                            <div class="toggle-bg block bg-gray-300 w-12 h-6 rounded-full"></div>
+                        </div>
+                    </label>
+                    <span id="labelWithDebt" class="text-gray-400 font-medium">With Debt</span>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 text-center mb-12">
+                    <div class="stat-card">
+                        <h4 class="text-sm md:text-base font-medium text-gray-500">Total Investment</h4>
+                        <p id="statInvestment" class="text-2xl md:text-3xl font-bold text-green-600 mt-2"></p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 class="text-sm md:text-base font-medium text-gray-500">20-Year IRR</h4>
+                        <p id="statIRR" class="text-2xl md:text-3xl font-bold text-green-600 mt-2"></p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 class="text-sm md:text-base font-medium text-gray-500">Breakeven Period</h4>
+                        <p id="statBreakeven" class="text-2xl md:text-3xl font-bold text-green-600 mt-2"></p>
+                    </div>
+                    <div class="stat-card">
+                        <h4 class="text-sm md:text-base font-medium text-gray-500">20-Year ROI</h4>
+                        <p id="statROI" class="text-2xl md:text-3xl font-bold text-green-600 mt-2"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="text-2xl font-semibold text-gray-800 text-center mb-4">20-Year Revenue & Accumulative Cash Flow</h3>
+                    <div class="chart-container">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="partners" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold text-gray-800">Partners & Expertise</h2>
+                    <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">The project is backed by a consortium of experienced partners, each bringing critical expertise to ensure success from development through operation.</p>
+                </div>
+                <div class="grid md:grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="stat-card">
+                        <h3 class="text-xl font-bold text-gray-800">Bell Internacional</h3>
+                        <p class="mt-2 text-gray-600">A multinational with extensive experience in the Mexican electricity market, energy law, financial modeling, and maximizing electricity dispatch and revenue.</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="text-xl font-bold text-gray-800">TTN Energía</h3>
+                        <p class="mt-2 text-gray-600">Bell's strategic partner, providing technical infrastructure and an experienced team for utility-scale project planning, engineering, and construction management.</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 class="text-xl font-bold text-gray-800">Complex Energético Renovable</h3>
+                        <p class="mt-2 text-gray-600">An infrastructure and energy project developer who has secured the long-term land lease, easements, and crucial interconnection rights for the project.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-6 text-center text-gray-400 text-sm">
+            <p>This offer is preliminary, not final and, as such, non-binding. It is offered for discussion purposes only, so it does not constitute any investment offer, loan term nor contract participation. Bell/TTN may, without notice, make any changes at its own discretion.</p>
+            <div class="mt-4">
+                <span class="font-bold">BELL INTERNACIONAL</span> &bull; <span class="font-bold">TTN ENERGIA</span>
+            </div>
+            <p class="mt-2">Presented by Ricaurte Energy Capital LLC</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const predevelopmentData = {
+                labels: [
+                    'Complex Efforts & Management', 'Land availability', 'PPA agreements', 'Municipality land use license',
+                    'Federal land use license', 'Interconnection and electrical substation', 'Interconnection studies (CENACE)',
+                    'Environmental impact and ETJ', 'Electric generation permit', 'Miscellaneous and Contingency',
+                    'Environmental and social studies', 'Legal Fees', 'Business Model', 'Project finance', 'Travel expenses'
+                ],
+                datasets: [{
+                    data: [16.5, 13.2, 10.0, 8.3, 7.5, 7.5, 6.2, 4.7, 4.7, 4.9, 3.3, 3.1, 2.6, 2.5, 5.0],
+                    backgroundColor: [
+                        '#10B981', '#14B8A6', '#06B6D4', '#0EA5E9', '#3B82F6', '#6366F1', '#8B5CF6',
+                        '#A855F7', '#D946EF', '#EC4899', '#F43F5E', '#EF4444', '#EAB308', '#84CC16', '#F97316'
+                    ],
+                    hoverOffset: 4
+                }]
+            };
+
+            const predevCtx = document.getElementById('predevelopmentChart').getContext('2d');
+            new Chart(predevCtx, {
+                type: 'doughnut',
+                data: predevelopmentData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed !== null) {
+                                        label += context.parsed + '%';
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+
+            const financialData = {
+                withoutDebt: {
+                    investment: '$255,937,322',
+                    irr: '16.6%',
+                    breakeven: '8.1 years',
+                    roi: '$1,018,627,015',
+                    years: ['Year 1', 'Year 5', 'Year 10', 'Year 15', 'Year 20'],
+                    revenue: [50988634, 68850662, 100146570, 145507470, 211223743],
+                    accumulativeCashFlow: [-222349174, -86420146, 148970508, 488525336, 1018627015]
+                },
+                withDebt: {
+                    investment: '$282,637,945',
+                    irr: '7.8%',
+                    breakeven: '14.1 years',
+                    roi: '$488,947,729',
+                    years: ['Year 1', 'Year 5', 'Year 10', 'Year 15', 'Year 20'],
+                    revenue: [50988634, 68850662, 100146570, 145507470, 211223743],
+                    accumulativeCashFlow: [-271587684, -227606956, -112342632, 98934711, 488947729]
+                }
+            };
+
+            const cashflowCtx = document.getElementById('cashflowChart').getContext('2d');
+            const cashflowChart = new Chart(cashflowCtx, {
+                type: 'line',
+                data: {
+                    labels: financialData.withoutDebt.years,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: financialData.withoutDebt.revenue,
+                        borderColor: '#22C55E',
+                        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }, {
+                        label: 'Accumulative Free Cash Flow',
+                        data: financialData.withoutDebt.accumulativeCashFlow,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        yAxisID: 'y'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value, index, values) {
+                                    return (value / 1e6).toFixed(0) + 'M';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                }
+            });
+
+            const toggle = document.getElementById('scenarioToggle');
+            const statInvestment = document.getElementById('statInvestment');
+            const statIRR = document.getElementById('statIRR');
+            const statBreakeven = document.getElementById('statBreakeven');
+            const statROI = document.getElementById('statROI');
+            const labelWithoutDebt = document.getElementById('labelWithoutDebt');
+            const labelWithDebt = document.getElementById('labelWithDebt');
+
+            function updateFinancials(isWithDebt) {
+                const scenario = isWithDebt ? 'withDebt' : 'withoutDebt';
+                const data = financialData[scenario];
+
+                statInvestment.textContent = data.investment;
+                statIRR.textContent = data.irr;
+                statBreakeven.textContent = data.breakeven;
+                statROI.textContent = data.roi;
+
+                cashflowChart.data.datasets[0].data = data.revenue;
+                cashflowChart.data.datasets[1].data = data.accumulativeCashFlow;
+                cashflowChart.update();
+
+                if (isWithDebt) {
+                    labelWithDebt.classList.remove('text-gray-400', 'font-medium');
+                    labelWithDebt.classList.add('text-gray-600', 'font-semibold');
+                    labelWithoutDebt.classList.add('text-gray-400', 'font-medium');
+                    labelWithoutDebt.classList.remove('text-gray-600', 'font-semibold');
+                } else {
+                    labelWithoutDebt.classList.remove('text-gray-400', 'font-medium');
+                    labelWithoutDebt.classList.add('text-gray-600', 'font-semibold');
+                    labelWithDebt.classList.add('text-gray-400', 'font-medium');
+                    labelWithDebt.classList.remove('text-gray-600', 'font-semibold');
+                }
+            }
+
+            toggle.addEventListener('change', (event) => {
+                updateFinancials(event.target.checked);
+            });
+
+            updateFinancials(false);
+            
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
